@@ -3,6 +3,8 @@
 # Treballa amb rutes rebudes per paràmetre i encoding="utf-8".
 # Fes les proves dins de TemporaryDirectory per conservar les dades existents.
 ###
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 # Exercici 1 - Bàsic - Desar un missatge
 # Implementa desar_missatge(ruta, missatge) i llegir_missatge(ruta).
@@ -12,12 +14,35 @@
 # Cas límit, el missatge "" es recupera com "".
 missatge_inicial = "Sensor de tensió actiu\n"
 
+def desar_missatge(ruta,missatge): #ruta: dónde queremos guardar el archivo. missatge: el texto que queremos guardar. 
+                                    #ej: desar_missatge("mensaje.txt", "Hola mundo")
+
+    with open(ruta, "w", encoding="utf-8") as fitxer: #with: se encarga automaticamente de cerrar el archivo cuando acabe
+                                                      #open(): abre un archivo; "w":escribe en el archivo ; encoding="utf-8": permite escribir con ñ
+                                                      #guarda el archivo abierto en una variable llamada fitxer.
+        fitxer.write(missatge) #.write() escribe dentro del archivo el contenido de la variable missatge.
+
+def llegir_missatge(ruta):
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+        contingut=fitxer.read()
+    return contingut
+
 # Exercici 2 - Bàsic - Comptar lectures
 # Implementa comptar_lectures(ruta). Compta les línies que no queden buides
 # després d'aplicar strip(), sense convertir-les a nombres.
 # Contingut inicial, "20.0\n\n21.5\n   \n". Resultat esperat, 2.
 # Un fitxer buit ha de donar 0. Si falta, propaga FileNotFoundError.
 contingut_registre = "20.0\n\n21.5\n   \n"
+
+def comptar_lectures(ruta):
+    comptador=0
+
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+     for linia in fitxer:   
+        if fitxer.strip():
+            comptador+=1
+    return comptador
+
 
 # Exercici 3 - Intermedi - Recuperar valors vàlids
 # Implementa llegir_valides(ruta). Converteix cada línia no buida amb float.
@@ -27,6 +52,19 @@ contingut_registre = "20.0\n\n21.5\n   \n"
 # Cas límit, totes les línies invàlides o buides han de retornar [].
 contingut_amb_error = "20.0\nerror\n\n22.0\n"
 
+def llegir_valides(ruta):
+    lectures=[]
+    with open(ruta, "r", encoding="utf-8") as fitxer:
+        for linia in fitxer:
+            text = linia.strip() #.strip() elimina los espacios del principio y el final
+            if text:
+                try:
+                    lectures.append(float(text)) #si se puede convertir en float se le añadira en la lista creada
+                except ValueError: #si no se puede pues continuara y seguirá
+                    continue
+    return lectures        
+
+
 # Exercici 4 - Repte opcional - Registre acumulatiu
 # Implementa afegir_esdeveniment(ruta, missatge) amb mode a.
 # Cada crida afegeix el missatge i un salt de línia.
@@ -35,3 +73,43 @@ contingut_amb_error = "20.0\nerror\n\n22.0\n"
 # la lectura completa ha de donar "Inici\nAturada\n".
 # Repetir "Inici" ha d'afegir una tercera línia, conservant les dues anteriors.
 esdeveniments = ["Inici", "Aturada"]
+
+def afegir_esdeveniment(ruta,missatge):
+    with open(ruta, "a", encoding="utf-8") as fitxer: #"a" de append, afegir
+        fitxer.write(missatge + "\n")
+
+
+#copia de la solució
+def main():
+    """Mostra les quatre solucions amb dades temporals."""
+    with TemporaryDirectory() as carpeta:
+        ruta = Path(carpeta) / "prova.txt"
+        desar_missatge(ruta, "Sensor de tensió actiu\n")
+        print(repr(llegir_missatge(ruta)))
+        desar_missatge(ruta, "")
+        print(repr(llegir_missatge(ruta)))  # ''
+
+        desar_missatge(ruta, "20.0\n\n21.5\n   \n")
+        print(comptar_lectures(ruta))  # 2
+        desar_missatge(ruta, "")
+        print(comptar_lectures(ruta))  # 0
+        try:
+            comptar_lectures(Path(carpeta) / "absent.txt")
+        except FileNotFoundError:
+            print("S'ha propagat FileNotFoundError")
+
+        desar_missatge(ruta, "20.0\nerror\n\n22.0\n")
+        print(llegir_valides(ruta))  # [20.0, 22.0]
+        desar_missatge(ruta, "error\n\n")
+        print(llegir_valides(ruta))  # []
+
+        registre = Path(carpeta) / "esdeveniments.txt"
+        afegir_esdeveniment(registre, "Inici")
+        afegir_esdeveniment(registre, "Aturada")
+        print(repr(llegir_missatge(registre)))  # 'Inici\nAturada\n'
+        afegir_esdeveniment(registre, "Inici")
+        print(repr(llegir_missatge(registre)))
+
+
+if __name__ == "__main__":
+    main()
