@@ -4,6 +4,7 @@
 # Reutilitza o copia la classe Sensor del bloc 11 o del material de teoria.
 # Sensor té nom, unitat, registrar(valor) i ultima_lectura().
 ###
+def clase(): 
 
 # Exercici 1 - Bàsic - Organitzar sensors
 # Dissenya SistemaMonitoratge amb un diccionari sensors inicialment buit.
