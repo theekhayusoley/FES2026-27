@@ -4,7 +4,21 @@
 # Reutilitza o copia la classe Sensor del bloc 11 o del material de teoria.
 # Sensor té nom, unitat, registrar(valor) i ultima_lectura().
 ###
-def clase(): 
+class Sensor:
+    def __init__(self, nom, unitat):
+        self.nom = nom
+        self.unitat = unitat
+        self.historic = []          # aquí se guardan las lecturas
+
+    def registrar(self, valor):
+        if not isinstance(valor, (int, float)):
+            raise ValueError("Valor no numèric")
+        self.historic.append(valor)
+
+    def ultima_lectura(self):
+        if not self.historic:       # lista vacía
+            return None
+        return self.historic[-1]    # el último elemento
 
 # Exercici 1 - Bàsic - Organitzar sensors
 # Dissenya SistemaMonitoratge amb un diccionari sensors inicialment buit.
@@ -14,6 +28,25 @@ def clase():
 # Mostra list(sistema.sensors). Sortida esperada. ['T1', 'H1']
 # Intenta afegir un segon T1, captura ValueError i mostra Nom duplicat.
 # Cas límit. El sistema acabat de crear té zero sensors.
+class SistemaMonitoratge:
+    def __init__(self):
+        self.sensors = {}                    # empieza vacío
+
+    def afegir_sensor(self, sensor):
+        if sensor.nom in self.sensors:       # ¿ya existe ese nombre?
+            raise ValueError("Nom duplicat")
+        self.sensors[sensor.nom] = sensor    # clave = nombre
+
+
+sistema = SistemaMonitoratge()
+sistema.afegir_sensor(Sensor("T1", "°C"))
+sistema.afegir_sensor(Sensor("H1", "%"))
+print(list(sistema.sensors))                 # ['T1', 'H1']
+
+try:
+    sistema.afegir_sensor(Sensor("T1", "°C"))
+except ValueError:
+    print("Nom duplicat")
 
 
 # Exercici 2 - Bàsic - Delegar el registre
@@ -24,7 +57,10 @@ def clase():
 # Intenta registrar 3.3 a V1 i "error" a T1, captura cada ValueError i
 # mostra Registre rebutjat per cada intent. T1 ha de conservar 24.0.
 # Cas límit. La validació numèrica es delega al Sensor corresponent.
-
+def registrar(self, nom, valor):
+        if nom not in self.sensors:               # ¿el sensor no existe?
+            raise ValueError("Sensor desconegut")
+        self.sensors[nom].registrar(valor)        # que lo guarde el sensor
 
 # Exercici 3 - Intermedi - Produir un resum
 # Afegeix resum(). Retorna una llista de diccionaris amb les claus sensor,
